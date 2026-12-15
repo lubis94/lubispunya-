@@ -326,14 +326,14 @@
 
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
                             <label class="cursor-pointer">
-                                <input type="radio" name="bk-genius-tier" value="0" checked class="peer sr-only" onchange="calculateAll()">
+                                <input type="radio" name="bk-genius-tier" value="0" class="peer sr-only" onchange="calculateAll()">
                                 <div class="p-2.5 rounded-xl border border-slate-200 peer-checked:border-[#003580] peer-checked:bg-blue-50/50 text-center transition-all">
                                     <div class="text-xs font-bold text-slate-700">Non-Genius</div>
                                     <div class="text-sm font-extrabold text-slate-400 mt-1">0%</div>
                                 </div>
                             </label>
                             <label class="cursor-pointer">
-                                <input type="radio" name="bk-genius-tier" value="1" class="peer sr-only" onchange="calculateAll()">
+                                <input type="radio" name="bk-genius-tier" value="1" checked class="peer sr-only" onchange="calculateAll()">
                                 <div class="p-2.5 rounded-xl border border-slate-200 peer-checked:border-[#003580] peer-checked:bg-blue-50/50 text-center transition-all">
                                     <div class="text-xs font-bold text-[#003580]">Genius 1</div>
                                     <div class="mt-1 flex items-center justify-center gap-1" onclick="event.stopPropagation()">
@@ -1311,7 +1311,74 @@
                             <h3 class="text-sm sm:text-base font-extrabold tracking-tight">Formula Keseimbangan Rate Parity — Khusus Essential Promo</h3>
                             <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-400 text-slate-950">Jangkar: Booking.com</span>
                         </div>
-                        <p class="text-xs text-blue-100 mt-0.5">Hanya berlaku untuk <strong>Essential Promo</strong> menggunakan jangkar Compounding Booking.com (Mobile Rate + Essential) agar harga jual OTA Cumulative identik.</p>
+                        <p class="text-xs text-blue-100 mt-0.5">Hanya berlaku untuk <strong>Essential Promo</strong> menggunakan jangkar Compounding Booking.com (Mobile Rate + Essential + Genius) agar harga jual OTA Cumulative identik.</p>
+                    </div>
+                </div>
+                <button onclick="applyParityToAllCumulative()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow-sm transition-all shrink-0">
+                    <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                    Terapkan ke Semua OTA Cumulative
+                </button>
+            </div>
+
+            <div class="p-5 space-y-5">
+                <!-- Warning if Booking.com is NOT in Essential Promo mode -->
+                <div id="parity-nonessential-warning" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3.5 flex items-start gap-2.5 text-xs text-amber-950">
+                    <i data-lucide="alert-circle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                    <div>
+                        <strong>Catatan Mode Booking.com:</strong> Formula keseimbangan ini dikunci khusus pada <strong>Essential Promo + Mobile Rate + Genius Booking.com</strong> (mengabaikan Deep/Seasonal agar perhitungan Essential Parity tetap presisi).
+                    </div>
+                </div>
+
+                <!-- Anchor Input Bar (Flexible Mobile + Genius + 4 Essential Presets) & Formula Summary -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                    <!-- Anchor Box -->
+                    <div class="lg:col-span-5 bg-blue-50/70 border border-blue-200 rounded-xl p-4 flex flex-col justify-between space-y-3">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#003580]">1. Jangkar Essential Booking.com</span>
+                                <span id="parity-bk-mode" class="text-[11px] font-bold px-2 py-0.5 rounded bg-white text-[#003580] border border-blue-200">Mobile + Last Minute + Genius 1</span>
+                            </div>
+                            <div id="parity-bk-formula" class="text-xs text-slate-600 mt-2 leading-relaxed">
+                                1 - (1 - 15%) × (1 - 30%) × (1 - 10%) = <strong>46.45%</strong>
+                            </div>
+                        </div>
+                        <div class="pt-2.5 border-t border-blue-200/70 flex items-baseline justify-between">
+                            <div>
+                                <span class="text-xs text-slate-500 block">Jangkar Effective Discount</span>
+                                <span id="parity-anchor-disc" class="text-2xl font-black text-[#003580]">46.45%</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs text-slate-500 block">Target Selling Rate</span>
+                                <span id="parity-anchor-sell" class="text-sm font-extrabold text-slate-900">Rp 535.500</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mathematical Formula Box -->
+                    <div class="lg:col-span-7 bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">2. Rumus Penyeimbang per Aturan Stacking OTA</span>
+                            <span class="text-[11px] font-semibold text-indigo-600">Compounding → Cumulative</span>
+                        </div>
+                        <ul class="text-xs text-slate-600 space-y-1 leading-relaxed">
+                            <li>• <strong class="text-blue-700">Trip.com:</strong> Essential hanya stacking dengan <strong>Mobile + Trip Plus</strong> → <code>Ess_Trip = D_jangkar − (Mobile + TripPlus)</code></li>
+                            <li>• <strong class="text-rose-700">Agoda:</strong> Essential stacking dengan <strong>semua promo aktif</strong> → <code>Ess_Agoda = D_jangkar − Σ Promo_Agoda</code></li>
+                            <li>• <strong class="text-sky-700">Traveloka:</strong> Essential stacking dengan <strong>semua promo & rate channel aktif</strong> → <code>Ess_Tvlk = D_jangkar − Σ Promo_Tvlk</code></li>
+                        </ul>
+                        <div class="bg-white rounded-lg px-3 py-2 border border-slate-200 text-[11px] font-mono text-slate-700 overflow-x-auto">
+                            D_jangkar = [1 − (1 − Mobile%) × (1 − Essential_BK%) × (1 − Genius%)] × 100%
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4 Essential Promo Quick Parity Reference Matrix -->
+                <div class="rounded-xl border border-slate-200 overflow-hidden">
+                    <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
+                            <i data-lucide="table-2" class="w-3.5 h-3.5 text-indigo-600"></i>
+                            Matriks Simulasi 4 Essential Promo (Mobile BK: <span id="matrix-bk-mob" class="text-[#003580]">15%</span> | Genius BK: <span id="matrix-bk-gen" class="text-[#003580]">10%</span>)
+                        </span>
+                        <span class="text-[11px] text-slate-500">Klik "Pilih & Sync" pada baris promo untuk langsung menerapkan & menghitung parity</span>
                     </div>
                 </div>
                 <button onclick="applyParityToAllCumulative()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow-sm transition-all shrink-0">
@@ -2154,10 +2221,16 @@
             const mobActive = document.getElementById('bk-mobile-active').checked;
             const mobDisc = mobActive ? Math.max(0, Math.min(100, parseFloat(document.getElementById('bk-mobile-disc').value) || 0)) : 0;
 
-            const remainingFactor = (1 - mobDisc / 100) * (1 - essDisc / 100);
+            const geniusTier = document.querySelector('input[name="bk-genius-tier"]:checked').value;
+            const geniusDisc = geniusTier !== '0'
+                ? Math.max(0, Math.min(100, parseFloat(document.getElementById(`bk-genius-${geniusTier}-val`).value) || 0))
+                : 0;
+            const geniusLabel = (geniusTier !== '0' && geniusDisc > 0) ? `Genius ${geniusTier}` : '';
+
+            const remainingFactor = (1 - mobDisc / 100) * (1 - essDisc / 100) * (1 - geniusDisc / 100);
             const anchorDiscPct = Number(((1 - remainingFactor) * 100).toFixed(4));
 
-            return { essType, essDisc, mobActive, mobDisc, anchorDiscPct };
+            return { essType, essDisc, mobActive, mobDisc, geniusTier, geniusDisc, geniusLabel, anchorDiscPct };
         }
 
         function getCumulativeStackComponents() {
@@ -2217,18 +2290,21 @@
             document.getElementById('parity-anchor-disc').textContent = formatPct(anchorDisc);
             document.getElementById('parity-anchor-sell').textContent = formatIDR(anchorSellRate);
             document.getElementById('matrix-bk-mob').textContent = formatPct(anchor.mobDisc);
+            document.getElementById('matrix-bk-gen').textContent = anchor.geniusDisc > 0 ? `${anchor.geniusLabel} (${formatPct(anchor.geniusDisc)})` : '0% (Non-Genius)';
 
             const modeParts = [];
             if (anchor.mobActive && anchor.mobDisc > 0) modeParts.push(`Mobile ${formatPct(anchor.mobDisc)}`);
             if (anchor.essDisc > 0) modeParts.push(`${anchor.essType} ${formatPct(anchor.essDisc)}`);
+            if (anchor.geniusDisc > 0) modeParts.push(`${anchor.geniusLabel} ${formatPct(anchor.geniusDisc)}`);
             document.getElementById('parity-bk-mode').textContent = modeParts.length > 0 ? modeParts.join(' + ') : 'BAR Penuh';
 
             const factorParts = [];
             if (anchor.mobActive && anchor.mobDisc > 0) factorParts.push(`(1 - ${formatPct(anchor.mobDisc)})`);
             if (anchor.essDisc > 0) factorParts.push(`(1 - ${formatPct(anchor.essDisc)})`);
+            if (anchor.geniusDisc > 0) factorParts.push(`(1 - ${formatPct(anchor.geniusDisc)})`);
             document.getElementById('parity-bk-formula').innerHTML = factorParts.length > 0
                 ? `1 - [${factorParts.join(' × ')}] = <strong>${formatPct(anchorDisc)}</strong>`
-                : 'Tidak ada diskon Essential/Mobile aktif = <strong>0%</strong>';
+                : 'Tidak ada diskon Essential/Mobile/Genius aktif = <strong>0%</strong>';
 
             const { trOtherPct, agOtherPct, tvOtherPct } = getCumulativeStackComponents();
 
@@ -2242,7 +2318,7 @@
 
             const matrixBody = document.getElementById('parity-matrix-body');
             matrixBody.innerHTML = presets.map(p => {
-                const eff = Number(((1 - (1 - anchor.mobDisc / 100) * (1 - p.disc / 100)) * 100).toFixed(2));
+                const eff = Number(((1 - (1 - anchor.mobDisc / 100) * (1 - p.disc / 100) * (1 - anchor.geniusDisc / 100)) * 100).toFixed(2));
                 const recTr = Math.max(0, Number((eff - trOtherPct).toFixed(2)));
                 const recAg = Math.max(0, Number((eff - agOtherPct).toFixed(2)));
                 const recTv = Math.max(0, Number((eff - tvOtherPct).toFixed(2)));
@@ -2466,7 +2542,7 @@
             document.getElementById('global-bar').value = '1.000.000';
             document.getElementById('global-tax').value = '21';
 
-            // Booking.com defaults (Jangkar Default: Mobile 15% + Last Minute 30% = 40.5%)
+            // Booking.com defaults (Jangkar Default: Mobile 15% + Last Minute 30% + Genius 1 10% = 46.45%)
             document.getElementById('bk-commission').value = '18';
             selectRadio('bk-promo-type', 'essential');
             document.getElementById('bk-deep-disc').value = '25';
@@ -2475,13 +2551,13 @@
             document.getElementById('bk-essential-disc').value = '30';
             document.getElementById('bk-mobile-active').checked = true;
             document.getElementById('bk-mobile-disc').value = '15';
-            selectRadio('bk-genius-tier', '0');
+            selectRadio('bk-genius-tier', '1');
             document.getElementById('bk-genius-1-val').value = '10';
             document.getElementById('bk-genius-2-val').value = '15';
             document.getElementById('bk-genius-3-val').value = '20';
             updateBookingUI();
 
-            // Agoda defaults (Mobile 15% + Essential Last Minute 25.5% = 40.5% Parity)
+            // Agoda defaults (Mobile 15% + Essential Last Minute 31.45% = 46.45% Parity)
             document.getElementById('ag-commission').value = '18';
             document.getElementById('ag-deep-active').checked = false;
             document.getElementById('ag-deep-disc').value = '20';
@@ -2490,7 +2566,7 @@
             selectRadio('ag-seasonal-stack', 'yes');
             document.getElementById('ag-essential-active').checked = true;
             document.getElementById('ag-essential-type').value = 'Last Minute Promo';
-            document.getElementById('ag-essential-disc').value = '25.5';
+            document.getElementById('ag-essential-disc').value = '31.45';
             selectRadio('ag-essential-stack', 'yes');
             document.getElementById('ag-mobile-active').checked = true;
             document.getElementById('ag-mobile-disc').value = '15';
@@ -2499,7 +2575,7 @@
             document.getElementById('ag-growth-active').checked = false;
             document.getElementById('ag-growth-disc').value = '0';
 
-            // Trip.com defaults (Mobile 15% + Trip Plus Silver 10% + Essential 15.5% = 40.5% Parity)
+            // Trip.com defaults (Mobile 15% + Trip Plus Silver 10% + Essential 21.45% = 46.45% Parity)
             document.getElementById('tr-commission').value = '15';
             document.getElementById('tr-ltd-active').checked = false;
             document.getElementById('tr-ltd-disc').value = '25';
@@ -2510,7 +2586,7 @@
             document.getElementById('tr-package-disc').value = '15';
             document.getElementById('tr-essential-active').checked = true;
             document.getElementById('tr-essential-type').value = 'Last Minute Promo';
-            document.getElementById('tr-essential-disc').value = '15.5';
+            document.getElementById('tr-essential-disc').value = '21.45';
             selectRadio('tr-essential-stack', 'yes');
             document.getElementById('tr-mobile-active').checked = true;
             document.getElementById('tr-mobile-disc').value = '15';
@@ -2521,14 +2597,14 @@
             document.getElementById('tr-coinplus-active').checked = false;
             document.getElementById('tr-coinplus-disc').value = '0';
 
-            // Traveloka defaults (Platform Mobile 15% + Essential Last Minute 25.5% = 40.5% Parity)
+            // Traveloka defaults (Platform Mobile 15% + Essential Last Minute 31.45% = 46.45% Parity)
             document.getElementById('tv-commission').value = '22';
             document.getElementById('tv-campaign-active').checked = false;
             document.getElementById('tv-campaign-disc').value = '15';
             selectRadio('tv-campaign-stack', 'yes');
             document.getElementById('tv-essential-active').checked = true;
             document.getElementById('tv-essential-type').value = 'Last Minute Promo';
-            document.getElementById('tv-essential-disc').value = '25.5';
+            document.getElementById('tv-essential-disc').value = '31.45';
             selectRadio('tv-essential-stack', 'yes');
             document.getElementById('tv-platform-type').value = 'Mobile';
             document.getElementById('tv-platform-disc').value = '15';
